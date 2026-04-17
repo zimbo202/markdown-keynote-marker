@@ -1,0 +1,64 @@
+# md-keynoter 配置示例文件
+#
+# 使用方法:
+# 1. 复制此文件为 config.yaml: cp config.yaml.example config.yaml
+# 2. 修改 config.yaml 中的配置（config.yaml 不会被提交到git）
+#
+# ⚠️ 安全提示：不要在本文件中写入真实的API密钥！
+# 推荐使用环境变量方式配置API密钥。
+
+llm:
+  # LLM Provider: deepseek | anthropic | openai | azure | ollama
+  provider: "deepseek"
+
+  # 模型名称
+  model: "deepseek-chat"
+
+  # API密钥 - 推荐使用环境变量方式
+  # 将自动尝试以下环境变量（按优先级）：
+  #   1. DEEPSEEK_API_KEY (DeepSeek默认)
+  #   2. ANTHROPIC_API_KEY
+  #   3. OPENAI_API_KEY
+  #   4. LLM_API_KEY
+  api_key: "${DEEPSEEK_API_KEY}"
+
+  # 可选：自定义API端点（如使用代理）
+  # base_url: "https://api.example.com/v1"
+
+  # 请求参数
+  max_tokens: 4096
+  temperature: 0.1
+
+  # 备用配置（主配置失败时自动切换）
+  fallback:
+    enabled: true
+    provider: "anthropic"
+    model: "claude-3-5-sonnet-20241022"
+    api_key: "${ANTHROPIC_API_KEY}"  # 自动尝试 ANTHROPIC_API_KEY / CLAUDE_API_KEY
+
+# 分段配置
+segmentation:
+  max_tokens_per_segment: 2000
+  prefer_paragraph_boundary: true
+  preserve_code_blocks: true
+  preserve_tables: true
+
+# 标记配置
+marking:
+  max_markers_ratio: 0.30  # 最大标记比例30%
+  exclude_patterns:
+    - "^\\d+\\.?\\d*$"           # 纯数字
+    - "^[a-zA-Z]$"               # 单字母
+    - "^(的|是|了|和|与|或|在|有|为)$"  # 常见虚词
+
+# 输出配置
+output:
+  suffix: ".marked"        # 输出文件后缀
+  overwrite: false         # 是否覆盖已存在的输出文件
+  backup_original: true    # 是否备份原文件
+
+# 日志配置
+logging:
+  level: "INFO"
+  show_progress: true
+  show_token_usage: true

@@ -1,0 +1,114 @@
+# md-keynoter 默认配置文件
+# 可放置在 ~/.config/md-keynoter/config.yaml 或项目根目录
+
+# LLM配置
+#
+# ⚠️ 安全提示：不要在此文件中写入真实的API密钥！
+# 请使用以下方式之一配置API密钥：
+#
+# 方式1：环境变量（推荐）
+#   export DEEPSEEK_API_KEY=sk-xxx
+#
+# 方式2：系统配置文件
+#   ~/.config/md-keynoter/config.yaml
+#
+# 方式3：命令行参数
+#   md-keynoter doc.md --api-key sk-xxx
+#
+llm:
+  # 主配置 - DeepSeek (默认)
+  provider: "deepseek"
+  model: "deepseek-chat"
+
+  # API密钥 - 支持环境变量引用 ${VAR}
+  # 如未设置，将自动尝试以下环境变量（按优先级）：
+  #   1. DEEPSEEK_API_KEY
+  #   2. LLM_API_KEY
+  api_key: "${DEEPSEEK_API_KEY}"
+
+  base_url: null  # 可选：自定义API端点
+
+  # 请求参数
+  max_tokens: 4096
+  temperature: 0.1
+  top_p: null
+
+  # 重试配置
+  max_retries: 3
+  retry_delay: 2.0  # 基础延迟秒数
+
+  # 备用配置（主配置失败时自动切换）
+  fallback:
+    enabled: true
+    provider: "anthropic"
+    model: "claude-3-5-sonnet-20241022"
+    api_key: "${ANTHROPIC_API_KEY}"  # 自动尝试 ANTHROPIC_API_KEY / CLAUDE_API_KEY
+    temperature: 0.1
+
+# 分段配置
+segmentation:
+  # 单段最大token数（用于LLM上下文限制）
+  max_tokens_per_segment: 2000
+
+  # 优先在段落边界分割
+  prefer_paragraph_boundary: true
+
+  # 代码块作为独立单元（不内部分段）
+  preserve_code_blocks: true
+
+  # 表格作为独立单元
+  preserve_tables: true
+
+  # 标题层级保留
+  heading_context_levels: 3  # 保留最近3级标题作为上下文
+
+# 标记配置
+marking:
+  # 最大标记比例（防止过度标记）
+  max_markers_ratio: 0.30
+
+  # 最小标记长度（少于此长度的内容不标记）
+  min_marker_length: 2
+
+  # 排除标记的正则表达式列表
+  exclude_patterns:
+    - "^\\d+\\.?\\d*$"           # 纯数字
+    - "^[a-zA-Z]$"               # 单字母
+    - "^(的|是|了|和|与|或|在|有|为)$"  # 常见虚词
+
+  # 保留已有的粗体标记（不重复标记）
+  preserve_existing_bold: true
+
+  # 不在代码块内标记（除注释外）
+  skip_code_blocks: true
+
+  # 不在行内代码中标记
+  skip_inline_code: true
+
+  # 不在URL中标记
+  skip_urls: true
+
+# 输出配置
+output:
+  # 输出文件后缀（null表示覆盖原文件）
+  suffix: ".marked"
+
+  # 是否覆盖已存在的输出文件
+  overwrite: false
+
+  # 是否备份原文件
+  backup_original: true
+
+  # 备份后缀
+  backup_suffix: ".bak"
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  # 是否显示分段处理进度
+  show_progress: true
+
+  # 是否显示token使用情况
+  show_token_usage: true
